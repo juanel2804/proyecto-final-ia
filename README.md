@@ -18,7 +18,8 @@ Presentación del proyecto final en dos partes:
 - **Versión web (esta página):** las demostraciones reproducen **resultados reales guardados** (salidas de WEKA, matriz de confusión de las 10 000 imágenes, predicciones del modelo, mapas de características).
 - **Versión local:** en la laptop del equipo, las mismas demostraciones se ejecutan en vivo (WEKA 3.8.7 y TensorFlow/Keras).
 
-## Guía explicada
-Cada diapositiva está explicada a fondo (qué se ve, cómo funciona, qué significan los números, qué hacer en la demo y qué decir) en [`guia.html`](https://juanel2804.github.io/proyecto-final-ia/guia.html) y [`guia-sobria.html`](https://juanel2804.github.io/proyecto-final-ia/guia-sobria.html) (también en [`GUIA.md`](GUIA.md)).
+## Guías
+- **Guía fácil** (palabras sencillas, diapositiva por diapositiva): [`guia.html`](https://juanel2804.github.io/proyecto-final-ia/guia.html) · versión sobria [`guia-sobria.html`](https://juanel2804.github.io/proyecto-final-ia/guia-sobria.html) · texto en [`GUIA.md`](GUIA.md)
+- **Guía técnica** (completa, con todos los datos): [`guia-tecnica.html`](https://juanel2804.github.io/proyecto-final-ia/guia-tecnica.html) · [`guia-tecnica-sobria.html`](https://juanel2804.github.io/proyecto-final-ia/guia-tecnica-sobria.html) · [`GUIA-TECNICA.md`](GUIA-TECNICA.md)
 
 Hecha con HTML, CSS y JavaScript sin dependencias.
