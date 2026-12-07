@@ -197,3 +197,8 @@ details.q div{padding:0 20px 14px;color:#cdd9fb;line-height:1.55}
 .consola::-webkit-scrollbar{width:8px}.consola::-webkit-scrollbar-track{background:#02040e}.consola::-webkit-scrollbar-thumb{background:#29e3ff66;border-radius:9px}
 #hud a#btn-guia{background:transparent;border:1px solid var(--linea);color:var(--mu);border-radius:8px;padding:5px 11px;font-size:12px;letter-spacing:.1em;text-decoration:none}
 #hud a#btn-guia:hover{color:var(--cian);border-color:var(--cian);box-shadow:0 0 14px #29e3ff44}
+
+/* En pantalla completa se ocultan los botones del encabezado (las teclas G, I y F siguen funcionando) */
+body.pc #hud button,body.pc #hud a#btn-guia{display:none}
+:fullscreen #hud button,:fullscreen #hud a#btn-guia{display:none}
+@media (display-mode: fullscreen){#hud button,#hud a#btn-guia{display:none}}

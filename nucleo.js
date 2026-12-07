@@ -128,6 +128,7 @@ function construirNav() {
 
 async function iniciar() {
   fondoRed(); construirNav();
+  document.addEventListener('fullscreenchange', () => document.body.classList.toggle('pc', !!document.fullscreenElement));
   ESTATICO.v = location.protocol === 'file:' || !(await fetch('api/muestra?n=1').then(r => r.ok).catch(() => false));
   $('#ant').onclick = () => irA(ACTUAL - 1); $('#sig').onclick = () => irA(ACTUAL + 1);
   $('#btn-indice').onclick = () => $('#indice').classList.toggle('on');
