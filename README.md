@@ -14,4 +14,7 @@ Presentación del proyecto final en dos partes:
 - **Versión web (esta página):** las demostraciones reproducen **resultados reales guardados** (salidas de WEKA, matriz de confusión de las 10 000 imágenes, predicciones del modelo, mapas de características).
 - **Versión local:** en la laptop del equipo, las mismas demostraciones se ejecutan en vivo (WEKA 3.8.7 y TensorFlow/Keras).
 
+## Guía explicada
+Cada diapositiva está explicada a fondo (qué se ve, cómo funciona, qué significan los números, qué hacer en la demo y qué decir) en [`guia.html`](https://juanel2804.github.io/proyecto-final-ia/guia.html) (también en [`GUIA.md`](GUIA.md)).
+
 Hecha con HTML, CSS y JavaScript sin dependencias.

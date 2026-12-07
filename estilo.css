@@ -195,3 +195,5 @@ details.q div{padding:0 20px 14px;color:#cdd9fb;line-height:1.55}
 #guion select{font-size:11.5px;padding:3px 5px}
 .consola{scrollbar-width:thin;scrollbar-color:#29e3ff66 #02040e}
 .consola::-webkit-scrollbar{width:8px}.consola::-webkit-scrollbar-track{background:#02040e}.consola::-webkit-scrollbar-thumb{background:#29e3ff66;border-radius:9px}
+#hud a#btn-guia{background:transparent;border:1px solid var(--linea);color:var(--mu);border-radius:8px;padding:5px 11px;font-size:12px;letter-spacing:.1em;text-decoration:none}
+#hud a#btn-guia:hover{color:var(--cian);border-color:var(--cian);box-shadow:0 0 14px #29e3ff44}
