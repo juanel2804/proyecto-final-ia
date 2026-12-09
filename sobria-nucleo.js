@@ -102,7 +102,7 @@ function irA(i, forzar) {
   ACTUAL = i; const s = SLIDES[i];
   const sec = h('<section class="slide"><div class="cuerpo"></div></section>'); sec.classList.add('ent-' + dir); esc_.appendChild(sec);
   const cuerpo = $('.cuerpo', sec);
-  if (s.titulo) cuerpo.appendChild(h(`<div><div class="kick r ${s.grupo === 2 ? 'p2' : ''}">${s.kicker || GRUPOS[s.grupo]}</div><h1 class="t r">${s.titulo}</h1>${s.sub ? `<p class="sub r">${s.sub}</p>` : ''}</div>`));
+  if (s.titulo) cuerpo.appendChild(h(`<div><h1 class="t r">${s.titulo}</h1>${s.sub ? `<p class="sub r">${s.sub}</p>` : ''}</div>`));
   if (ESTATICO.v && s.vivo) { const sb = $('p.sub', cuerpo); if (sb) sb.insertAdjacentHTML('beforeend', ' <span class="chip am" style="margin-left:6px">versión web: reproduce resultados reales guardados</span>'); }
   const area = h('<div></div>'); cuerpo.appendChild(area);
   try { s.render(area, cuerpo); } catch (e) { area.appendChild(h(`<div class="card rj">Error al dibujar esta diapositiva: ${esc(e.message)}</div>`)); console.error(e); }

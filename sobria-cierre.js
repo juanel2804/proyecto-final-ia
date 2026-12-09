@@ -18,8 +18,7 @@ reg({
 reg({
   id: 'gracias', grupo: 3, titulo: '', corto: 'Gracias',
   render(r) {
-    r.appendChild(h(`<div style="text-align:center;margin-top:6vh"><div class="kick r" style="justify-content:center">Proyecto Final · Inteligencia Artificial</div>
-      <h1 class="t r" style="font-size:clamp(46px,8vw,110px);margin:20px 0">Gracias</h1>
+    r.appendChild(h(`<div style="text-align:center;margin-top:6vh"><h1 class="t r" style="font-size:clamp(46px,8vw,110px);margin:20px 0">Gracias</h1>
       <p class="sub r" style="margin:0 auto 26px">¿Preguntas? Todo lo que viste se puede volver a ejecutar aquí mismo.</p>
       <div class="r"><span class="chip cy">Juan Elpidio López García</span><span class="chip cy">Juan Moisés Gómez Aispuro</span><span class="chip cy">Quetzali Vite Cruz</span></div>
       <div class="barraherr r" style="justify-content:center"><button class="btn sec" onclick="irA(0)">Volver al inicio</button></div></div>`));

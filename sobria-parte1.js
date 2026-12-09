@@ -7,10 +7,10 @@ reg({
   id: 'portada', grupo: 0, titulo: '', corto: 'Portada',
   render(r) {
     r.appendChild(h(`<div style="max-width:980px;margin-top:2vh">
-      <div class="kick r">TecNM Pachuca · Inteligencia Artificial · 9.º semestre</div>
       <h1 class="t r" id="tit" style="font-size:clamp(32px,4.4vw,58px);min-height:2.2em;margin:18px 0"></h1>
       <p class="sub r" style="font-size:clamp(16px,1.7vw,22px)">Proyecto Final 2026 · Dos partes, todo ejecutable en vivo.</p>
       <div class="r" style="margin:6px 0 26px"><span class="chip cy">Juan Elpidio López García</span><span class="chip cy">Juan Moisés Gómez Aispuro</span><span class="chip cy">Quetzali Vite Cruz</span></div>
+      <p class="mu r" style="margin:0 0 22px;font-size:14.5px">TecNM Pachuca · Inteligencia Artificial · 9.º semestre</p>
       <button class="btn r" id="ir">Comenzar  </button></div>`));
     teclear($('#tit', r), 'Sumar con WEKA.\nVer con redes neuronales.', 38); $('#tit', r).style.whiteSpace = 'pre-line';
     $('#ir', r).onclick = () => irA(1);
