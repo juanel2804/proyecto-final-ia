@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Final de Inteligencia Artificial · Exposición</title>
+<!-- Única dependencia externa: dos familias de Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Paleta: tinta azul marino (base), rojo y verde (acentos)
+   y un marcatexto amarillo. Nada más.
+   ============================================================ */
+:root{
+  --papel:#FBF8F0;
+  --tinta:#1F2A56;
+  --tinta-suave:#3B4570;
+  --rojo:#C9372C;
+  --verde:#1F7A4A;
+  --marca:#FFE45C;
+  --manuscrita:'Gochi Hand','Segoe Print','Bradley Hand','Comic Sans MS',cursive;
+  --limpia:'Nunito','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  color:var(--tinta);
+  font-family:var(--limpia);
+  background-color:var(--papel);
+  /* Cuadrícula de cuaderno muy tenue (SVG) + grano de papel casi invisible */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .16 0 0 0 0 .34 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M0 .5H36M.5 0V36' stroke='%231F2A56' stroke-opacity='.09' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+}
+
+/* ---------- Escenario 16:9 que se escala a cualquier pantalla ---------- */
+#escenario{
+  position:absolute;left:50%;top:50%;
+  width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--escala,1));
+  transform-origin:center center;
+}
+.slide{
+  position:absolute;inset:0;
+  padding:50px 80px 70px;
+  visibility:hidden;opacity:0;
+  transition:opacity .25s ease;
+}
+.slide.activa{visibility:visible;opacity:1}
+
+/* ---------- Texto ---------- */
+h1,h2,.manus{font-family:var(--manuscrita);font-weight:400;margin:0;letter-spacing:.01em}
+h2.titulo{display:inline-block;position:relative;font-size:72px;line-height:1;margin-bottom:34px}
+p{margin:0}
+.cuerpo{font-size:30px;line-height:1.3;font-weight:600}
+.chico{font-size:24px;line-height:1.3;color:var(--tinta-suave);font-weight:600}
+.rojo{color:var(--rojo)} .verde{color:var(--verde)}
+b,strong{font-weight:700}
+
+/* Marcatexto: franja amarilla en la mitad baja del renglón */
+.marca{
+  background:linear-gradient(transparent 38%,var(--marca) 38% 90%,transparent 90%) no-repeat 0 0/0% 100%;
+  padding:0 .1em;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+.slide.activa .marca{animation:barrer .6s ease-out var(--d,.6s) forwards}
+@keyframes barrer{to{background-size:100% 100%}}
+
+/* ---------- Aparición suave (solo opacidad y 6 px de desplazamiento) ---------- */
+.aparece{opacity:0}
+.slide.activa .aparece{animation:surge .5s ease-out var(--d,.2s) forwards}
+@keyframes surge{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Trazos de plumón: se dibujan con stroke-dasharray ---------- */
+svg.deco{position:absolute;overflow:visible;pointer-events:none}
+.trazo{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.slide.activa .trazo{animation:dibujar var(--t,.9s) ease-out var(--d,.3s) forwards}
+@keyframes dibujar{to{stroke-dashoffset:0}}
+svg text{font-family:var(--manuscrita);fill:var(--tinta);opacity:0}
+.slide.activa svg text{animation:surge .4s ease-out var(--d,.6s) forwards}
+
+[data-marco],[data-circulo],[data-tachar],[data-subrayado],[data-check]{position:relative}
+[data-circulo],[data-tachar]{display:inline-block}
+
+/* ---------- Cinta adhesiva y notas adhesivas ---------- */
+.cinta{
+  position:absolute;top:-16px;left:50%;width:112px;height:32px;margin-left:-56px;
+  background:rgba(31,42,86,.13);
+  transform:rotate(-3deg);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,16% 8%,84% 8%,88% 0,92% 10%,96% 0,100% 8%,100% 92%,96% 100%,92% 90%,88% 100%,84% 92%,16% 92%,12% 100%,8% 90%,4% 100%,0 92%);
+}
+.post{
+  position:relative;
+  background:var(--marca);
+  padding:30px 30px 24px;
+  border-radius:2px 4px 2px 5px;
+  box-shadow:2px 3px 0 rgba(31,42,86,.12);
+}
+.rot-a{transform:rotate(-1.6deg)} .rot-b{transform:rotate(1.4deg)} .rot-c{transform:rotate(-.8deg)} .rot-d{transform:rotate(1.9deg)}
+
+/* ---------- 1. Portada ---------- */
+.portada{display:grid;grid-template-columns:790px 1fr;height:100%;align-items:center;column-gap:10px}
+.sobre{font-family:var(--manuscrita);font-size:34px;color:var(--rojo);margin-bottom:6px}
+h1.gran{font-size:88px;line-height:1.02;margin-bottom:34px}
+.portada .post{display:inline-block;margin-right:28px;vertical-align:top}
+.etq{font-family:var(--manuscrita);font-size:28px;color:var(--rojo);display:block;margin-bottom:4px}
+.post ul{list-style:none;margin:0;padding:0;font-size:25px;font-weight:700;line-height:1.35}
+.datos-portada{display:inline-block;vertical-align:top;padding-top:10px;font-size:24px;line-height:1.5;font-weight:600;color:var(--tinta-suave)}
+.datos-portada span{display:block}
+#red-portada{width:100%;height:auto;max-height:560px}
+
+/* ---------- 2. Problema ---------- */
+.dos-col{display:grid;grid-template-columns:1fr 1fr;column-gap:70px;margin-top:6px}
+.etq-col{font-family:var(--manuscrita);font-size:38px;margin-bottom:16px}
+.ecuacion{font-family:var(--manuscrita);font-size:92px;line-height:1.1;margin:8px 0 18px;white-space:nowrap}
+.nota-flecha{position:absolute;font-family:var(--manuscrita);font-size:26px;color:var(--rojo);white-space:nowrap}
+#cuadricula-px{width:300px;height:300px;display:block;margin:2px 0 8px 10px}
+.col-b .post{position:absolute;right:70px;top:318px;width:290px;font-size:25px;font-weight:700;line-height:1.25}
+.col-b .post .manus{font-size:50px;color:var(--rojo);display:block;line-height:1}
+
+/* ---------- 3. Objetivos ---------- */
+.obj-gral{display:block;padding:22px 30px 22px;margin:4px 0 40px;max-width:1010px}
+.obj-gral p{font-size:31px;line-height:1.3;font-weight:700}
+.especificos{list-style:none;margin:0;padding:0}
+.especificos li{display:flex;align-items:center;gap:26px;font-size:30px;font-weight:600;line-height:1.25;margin-bottom:26px}
+.especificos .num{font-family:var(--manuscrita);font-size:44px;min-width:58px;height:58px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.especificos li:nth-child(2){margin-left:34px} .especificos li:nth-child(3){margin-left:12px}
+
+/* ---------- 4. Cómo funciona ---------- */
+.pasos{position:relative;display:grid;grid-template-columns:repeat(5,1fr);column-gap:50px;margin-top:104px}
+.caja{position:relative;min-height:116px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--manuscrita);font-size:34px;line-height:1.05;padding:12px 10px}
+.paso:nth-child(2) .caja{top:5px} .paso:nth-child(3) .caja{top:-4px} .paso:nth-child(4) .caja{top:6px}
+.glosa{margin-top:22px;font-size:21px;line-height:1.3;color:var(--tinta-suave);font-weight:600;text-align:center}
+.se-repite{position:absolute;font-family:var(--manuscrita);font-size:30px;color:var(--rojo)}
+
+/* ---------- 5. Tecnologías ---------- */
+.tecno{display:flex;flex-direction:column;gap:38px;margin-top:10px}
+.tecno .fila{display:flex;align-items:center;gap:34px}
+.tecno .fila:nth-child(2){margin-left:70px} .tecno .fila:nth-child(3){margin-left:24px}
+.tecno .nombre{font-family:var(--manuscrita);font-size:62px;line-height:1;min-width:300px}
+.tecno .para{font-size:29px;line-height:1.3;font-weight:600;max-width:640px}
+.tecno svg.flecha-t{position:static;width:80px;height:34px;flex:none}
+
+/* ---------- 6. Resultados ---------- */
+.resultados{display:grid;grid-template-columns:690px 1fr;column-gap:50px}
+.res-fila{margin-bottom:34px}
+.res-t{font-family:var(--manuscrita);font-size:38px;line-height:1.1}
+.res-t small{font-family:var(--limpia);font-size:21px;font-weight:600;color:var(--tinta-suave);margin-left:8px}
+.antes-despues{display:flex;align-items:center;gap:26px;margin:8px 0 4px;min-height:96px}
+.num-viejo{font-family:var(--manuscrita);font-size:70px;color:var(--tinta-suave)}
+.num-nuevo{font-family:var(--manuscrita);font-size:92px;color:var(--verde);padding:0 14px}
+.antes-despues svg.flecha-r{position:static;width:90px;height:40px;flex:none}
+.hueco-img{position:relative;margin-top:22px;height:370px;transform:rotate(1.3deg);display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.55)}
+.hueco-img .manus{font-size:64px;color:var(--rojo);display:block}
+.hueco-img span.chico{display:block;margin-top:6px;max-width:300px}
+
+/* ---------- 7. Retos ---------- */
+.retos{display:flex;flex-direction:column;gap:26px;margin-top:2px}
+.reto{display:grid;grid-template-columns:455px 90px 1fr;align-items:center}
+.reto .p{font-size:28px;line-height:1.25;font-weight:600}
+.reto .p:first-child{color:var(--rojo)}
+.reto .p:last-child{color:var(--verde);font-weight:700}
+.reto svg.flecha-r{position:static;width:80px;height:36px}
+.reto:nth-child(2){margin-left:18px} .reto:nth-child(3){margin-left:6px}
+
+/* ---------- 8. Conclusiones ---------- */
+.concl{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:34px}
+.concl li{display:flex;gap:28px;align-items:flex-start;font-size:31px;line-height:1.3;font-weight:600;max-width:1050px}
+.concl li:nth-child(2){margin-left:36px} .concl li:nth-child(3){margin-left:10px}
+.concl .ok{flex:none;width:58px;height:50px;margin-top:2px}
+.concl svg.deco{position:static}
+
+/* ---------- 9. Cierre ---------- */
+.cierre{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cierre h1{font-size:170px;line-height:1;position:relative;display:inline-block}
+.cierre .gracias{font-family:var(--manuscrita);font-size:46px;margin-top:40px;color:var(--rojo)}
+.cierre .equipo{margin-top:14px;font-size:23px;color:var(--tinta-suave);font-weight:600}
+
+/* ---------- Controles discretos ---------- */
+#pie{position:absolute;left:80px;right:80px;bottom:16px;display:flex;align-items:center;gap:18px;z-index:5}
+#pie button{background:none;border:0;padding:4px;cursor:pointer;opacity:.55;line-height:0}
+#pie button:hover,#pie button:focus-visible{opacity:1}
+#pie button:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+#pie svg{width:44px;height:26px;overflow:visible}
+#pie svg path{fill:none;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#progreso{flex:1;height:12px}
+#progreso path{fill:none;stroke:var(--verde);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;transition:stroke-dashoffset .45s ease}
+#contador{font-family:var(--manuscrita);font-size:30px;min-width:76px;text-align:right}
+#ayuda{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:15px;color:var(--tinta-suave);opacity:.75;pointer-events:none;font-weight:600}
+
+/* ---------- Notas del orador (tecla N) ---------- */
+#panel-notas{
+  display:none;position:fixed;right:22px;top:22px;width:min(380px,40vw);max-height:calc(100vh - 44px);overflow:auto;
+  background:var(--marca);color:var(--tinta);padding:30px 26px 24px;
+  border-radius:2px 5px 2px 6px;transform:rotate(1.2deg);
+  box-shadow:2px 3px 0 rgba(31,42,86,.15);z-index:20;
+}
+#panel-notas .cinta{top:-14px}
+#panel-notas h3{font-family:var(--manuscrita);font-weight:400;font-size:30px;margin:0 0 8px;color:var(--rojo)}
+#panel-notas p{font-size:19px;line-height:1.45;font-weight:600}
+body.con-notas #panel-notas{display:block}
+
+/* ---------- Respeto a quien prefiere menos movimiento ---------- */
+@media (prefers-reduced-motion:reduce){
+  .trazo{animation:none!important;stroke-dashoffset:0}
+  .aparece,svg text{animation:none!important;opacity:1}
+  .marca{animation:none!important;background-size:100% 100%}
+  .slide{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div id="escenario">
+
+  <!-- ===== 1. PORTADA ===== -->
+  <section class="slide" aria-label="Portada">
+    <div class="portada">
+      <div>
+        <p class="sobre aparece" style="--d:.2s">Proyecto Final · Inteligencia Artificial</p>
+        <h1 class="gran aparece" style="--d:.35s">Sumar con <span class="marca" style="--d:1s">WEKA</span>.<br>Ver con <span class="marca" style="--d:1.3s">redes neuronales</span>.</h1>
+        <div class="post rot-b aparece" style="--d:.7s">
+          <span class="cinta"></span>
+          <span class="etq">Integrantes</span>
+          <ul>
+            <li>Juan Elpidio López García</li>
+            <li>Juan Moisés Gómez Aispuro</li>
+            <li>Quetzali Vite Cruz</li>
+          </ul>
+        </div>
+        <div class="datos-portada aparece" style="--d:.9s">
+          <span>Inteligencia Artificial</span>
+          <span>TecNM Campus Pachuca</span>
+          <span>9.º semestre · Diciembre 2026</span>
+        </div>
+      </div>
+      <!-- Garabato de una red neuronal pequeña, dibujado por JavaScript -->
+      <svg id="red-portada" viewBox="0 0 380 470" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <!-- ===== 2. PROBLEMA ===== -->
+  <section class="slide" aria-label="El problema">
+    <h2 class="titulo" data-subrayado>El problema</h2>
+    <div class="dos-col">
+      <div class="col-a">
+        <p class="etq-col aparece" style="--d:.3s"><span class="marca" style="--d:.5s">Parte 1 · WEKA</span></p>
+        <p class="ecuacion aparece" style="--d:.5s"><span data-circulo data-color="var(--rojo)">Y</span> = A + B + C</p>
+        <p class="cuerpo aparece" style="--d:.9s">con B = 2·A y C = 3·A.<br>La máquina no conoce la fórmula: solo ve ejemplos.</p>
+        <p class="nota-flecha aparece" style="--d:1.4s;left:96px;top:268px">lo que debe predecir</p>
+      </div>
+      <div class="col-b">
+        <p class="etq-col aparece" style="--d:.5s"><span class="marca" style="--d:.7s">Parte 2 · Imágenes</span></p>
+        <svg id="cuadricula-px" viewBox="0 0 300 300" aria-hidden="true"></svg>
+        <p class="cuerpo aparece" style="--d:1.1s">10 tipos de imágenes de 32×32 píxeles.</p>
+        <div class="post rot-d aparece" style="--d:1.5s">
+          <span class="cinta"></span>
+          El código base acertaba
+          <span class="manus">30.24 %</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. OBJETIVOS ===== -->
+  <section class="slide" aria-label="Objetivos">
+    <h2 class="titulo" data-subrayado>Objetivos</h2>
+    <div class="obj-gral aparece" style="--d:.4s" data-marco data-color="var(--tinta)">
+      <span class="etq">General</span>
+      <p>Entrenar y evaluar modelos de IA con datos reales: una red neuronal en WEKA y una CNN en TensorFlow.</p>
+    </div>
+    <ol class="especificos">
+      <li class="aparece" style="--d:.9s"><span class="num" data-circulo data-color="var(--rojo)">1</span><span>Lograr un error (RMSE) menor a 0.1 al predecir Y en WEKA.</span></li>
+      <li class="aparece" style="--d:1.2s"><span class="num" data-circulo data-color="var(--rojo)">2</span><span>Corregir y mejorar el código base de la CNN.</span></li>
+      <li class="aparece" style="--d:1.5s"><span class="num" data-circulo data-color="var(--rojo)">3</span><span>Analizar los errores con una matriz de confusión y con fotos reales.</span></li>
+    </ol>
+  </section>
+
+  <!-- ===== 4. CÓMO FUNCIONA ===== -->
+  <section class="slide" aria-label="Cómo funciona">
+    <h2 class="titulo" data-subrayado>Cómo funciona</h2>
+    <p class="chico aparece" style="--d:.3s;margin-top:-14px">El mismo ciclo en las dos partes.</p>
+    <div class="pasos" id="pasos">
+      <div class="paso"><div class="caja" data-marco data-color="var(--tinta)">Datos</div><p class="glosa aparece" style="--d:.5s">ejemplos A, B, C → Y<br>y fotos de 32×32</p></div>
+      <div class="paso"><div class="caja" data-marco data-color="var(--tinta)">Entrenar</div><p class="glosa aparece" style="--d:.8s">WEKA y<br>TensorFlow</p></div>
+      <div class="paso"><div class="caja" data-marco data-color="var(--tinta)">Probar con datos nuevos</div><p class="glosa aparece" style="--d:1.1s">50 datos nuevos y<br>10 000 imágenes</p></div>
+      <div class="paso"><div class="caja" data-marco data-color="var(--tinta)">Medir el error</div><p class="glosa aparece" style="--d:1.4s">RMSE en WEKA,<br>precisión en la CNN</p></div>
+      <div class="paso"><div class="caja" data-marco data-color="var(--verde)">Ajustar</div><p class="glosa aparece" style="--d:1.7s">más datos, más ciclos,<br>regularización</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 5. TECNOLOGÍAS ===== -->
+  <section class="slide" aria-label="Tecnologías">
+    <h2 class="titulo" data-subrayado>Con qué lo hicimos</h2>
+    <div class="tecno">
+      <div class="fila">
+        <span class="nombre aparece" style="--d:.4s"><span class="marca" style="--d:.6s">WEKA</span></span>
+        <svg class="deco flecha-t" viewBox="0 0 80 34" data-flecha></svg>
+        <p class="para aparece" style="--d:.8s">Parte 1: regresión lineal y red neuronal, con 5 experimentos.</p>
+      </div>
+      <div class="fila">
+        <span class="nombre aparece" style="--d:.9s" data-subrayado data-color="var(--verde)">TensorFlow</span>
+        <svg class="deco flecha-t" viewBox="0 0 80 34" data-flecha></svg>
+        <p class="para aparece" style="--d:1.3s">Parte 2: la CNN, con tres bloques de 32, 64 y 128 filtros.</p>
+      </div>
+      <div class="fila">
+        <span class="nombre aparece" style="--d:1.4s" data-circulo data-color="var(--rojo)">CIFAR-10</span>
+        <svg class="deco flecha-t" viewBox="0 0 80 34" data-flecha></svg>
+        <p class="para aparece" style="--d:1.8s">60 000 imágenes de 32×32 en 10 clases para entrenar y probar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. RESULTADOS ===== -->
+  <section class="slide" aria-label="Resultados">
+    <h2 class="titulo" data-subrayado>Resultados</h2>
+    <div class="resultados">
+      <div>
+        <div class="res-fila">
+          <p class="res-t aparece" style="--d:.3s">WEKA <small>error RMSE, menor es mejor</small></p>
+          <div class="antes-despues">
+            <span class="num-viejo aparece" style="--d:.5s" data-tachar>0.8269</span>
+            <svg class="deco flecha-r" viewBox="0 0 90 40" data-flecha></svg>
+            <span class="num-nuevo aparece" style="--d:1.1s" data-circulo data-color="var(--verde)">0.0104</span>
+          </div>
+          <p class="chico aparece" style="--d:1.3s">10 datos y 500 ciclos → 100 datos y 5 000 ciclos</p>
+        </div>
+        <div class="res-fila">
+          <p class="res-t aparece" style="--d:1.5s">CNN <small>precisión en prueba</small></p>
+          <div class="antes-despues">
+            <span class="num-viejo aparece" style="--d:1.7s" data-tachar>30.24 %</span>
+            <svg class="deco flecha-r" viewBox="0 0 90 40" data-flecha></svg>
+            <span class="num-nuevo aparece" style="--d:2.3s" data-circulo data-color="var(--verde)">85.41 %</span>
+          </div>
+          <p class="chico aparece" style="--d:2.5s">código base → red final (experimento E2)</p>
+        </div>
+      </div>
+      <div>
+        <div class="hueco-img aparece" style="--d:.6s" data-marco data-color="var(--tinta)" data-trazo="punteado">
+          <span class="cinta"></span>
+          <div><span class="manus">[IMAGEN]</span><span class="chico">captura de WEKA o matriz de confusión</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 7. RETOS ===== -->
+  <section class="slide" aria-label="Retos">
+    <h2 class="titulo" data-subrayado>Retos y cómo los resolvimos</h2>
+    <div class="retos">
+      <div class="reto">
+        <p class="p aparece" style="--d:.4s">Con 10 datos, la red neuronal no llegó a la meta (RMSE 0.83).</p>
+        <svg class="deco flecha-r" viewBox="0 0 80 36" data-flecha></svg>
+        <p class="p aparece" style="--d:.9s">Usamos 100 datos del mismo rango y 5 000 ciclos: 0.0104.</p>
+      </div>
+      <div class="reto">
+        <p class="p aparece" style="--d:1.3s">El código base de la CNN tenía cinco errores.</p>
+        <svg class="deco flecha-r" viewBox="0 0 80 36" data-flecha></svg>
+        <p class="p aparece" style="--d:1.8s">Los corregimos y agregamos BatchNorm, Dropout y aumento de datos.</p>
+      </div>
+      <div class="reto">
+        <p class="p aparece" style="--d:2.2s">Con fotos reales, la red fallaba.</p>
+        <svg class="deco flecha-r" viewBox="0 0 80 36" data-flecha></svg>
+        <p class="p aparece" style="--d:2.7s">El problema era cómo se reduce la foto a 32×32; al promediar, acierta.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 8. CONCLUSIONES ===== -->
+  <section class="slide" aria-label="Conclusiones">
+    <h2 class="titulo" data-subrayado>Conclusiones</h2>
+    <ul class="concl">
+      <li class="aparece" style="--d:.4s"><svg class="deco ok" viewBox="0 0 58 50" data-check></svg><span>Los datos y el método importan <span class="marca" style="--d:.9s">tanto como el modelo</span>.</span></li>
+      <li class="aparece" style="--d:1.1s"><svg class="deco ok" viewBox="0 0 58 50" data-check></svg><span>Más datos arreglaron la red de WEKA, pero fuera del rango visto solo la regresión lineal sigue exacta.</span></li>
+      <li class="aparece" style="--d:1.8s"><svg class="deco ok" viewBox="0 0 58 50" data-check></svg><span>La CNN confunde gato con perro (197), pájaro con venado (96) y auto con camión (89): a 32×32 se pierden detalles.</span></li>
+    </ul>
+  </section>
+
+  <!-- ===== 9. CIERRE ===== -->
+  <section class="slide" aria-label="Cierre">
+    <div class="cierre">
+      <h1 class="aparece" style="--d:.2s" data-subrayado data-color="var(--rojo)">¿Preguntas?</h1>
+      <p class="gracias aparece" style="--d:1.1s">Gracias</p>
+      <p class="equipo aparece" style="--d:1.3s">Juan Elpidio López García · Juan Moisés Gómez Aispuro · Quetzali Vite Cruz</p>
+    </div>
+  </section>
+
+  <!-- ===== Controles ===== -->
+  <div id="pie">
+    <button id="ant" type="button" aria-label="Diapositiva anterior"><svg viewBox="0 0 44 26"><path d="M40 13 C30 12 18 14 5 13 M15 3 C11 7 8 10 5 13 C8 16 11 19 15 23"/></svg></button>
+    <button id="sig" type="button" aria-label="Diapositiva siguiente"><svg viewBox="0 0 44 26"><path d="M4 13 C14 14 26 12 39 13 M29 3 C33 7 36 10 39 13 C36 16 33 19 29 23"/></svg></button>
+    <svg id="progreso" viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true"><path id="linea-prog" pathLength="1" d="M3 6 C40 3 70 9 110 6 S190 3 230 7 S280 5 297 6"/></svg>
+    <span id="contador" aria-live="polite">1 / 9</span>
+    <span id="ayuda">← → navegar · N notas del orador · F pantalla completa</span>
+  </div>
+</div>
+
+<!-- Panel de notas del orador (tecla N) -->
+<aside id="panel-notas" aria-label="Notas del orador">
+  <span class="cinta"></span>
+  <h3 id="notas-titulo">Notas</h3>
+  <p id="notas-texto"></p>
+</aside>
+
+<script>
+/* ============================================================
+   Presentación a mano · Proyecto Final de Inteligencia Artificial
+   Un solo archivo: sin frameworks, solo Google Fonts.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- Notas del orador: una por diapositiva, para decirlas en voz alta ---------- */
+  var NOTAS = [
+    'Somos el equipo. El proyecto final de IA tiene dos partes: sumar con WEKA y reconocer imágenes con una red neuronal. Todo lo que van a ver sale de corridas reales.',
+    'Parte 1: dados A, B = 2A y C = 3A, la máquina debe predecir la suma Y sin conocer la fórmula; solo ve ejemplos. Parte 2: reconocer 10 tipos de imágenes de 32×32. El código base que nos dieron acertaba 30.24 %.',
+    'El objetivo general lo redactamos a partir de las dos partes del proyecto. [DATO: confirmar la redacción con el enunciado.] La meta de la Parte 1 es un RMSE menor a 0.1; en la Parte 2 había que corregir el código base y analizar los errores.',
+    'El ciclo es el mismo en las dos partes: datos, entrenar, probar con datos nuevos, medir el error y ajustar. En WEKA probamos 5 configuraciones, todas medidas con los mismos 50 datos de prueba. En la CNN hicimos 4 experimentos.',
+    'WEKA para la Parte 1: regresión lineal y red neuronal. TensorFlow para la Parte 2: la red final tiene tres bloques con 32, 64 y 128 filtros y unos 816 mil parámetros. CIFAR-10 trae 60 000 imágenes de 32×32 en 10 clases.',
+    'En WEKA, con 10 datos y 500 ciclos el error fue 0.8269; con 100 datos y 5 000 ciclos bajó a 0.0104, que cumple la meta. La regresión lineal con 10 datos fue exacta. En la CNN pasamos de 30.24 % a 85.41 % con el experimento E2 (se interrumpió por un apagón y usamos su mejor punto guardado). Pegar aquí una captura: [IMAGEN].',
+    'Reto 1: con 10 datos la red no cumplía; la solución fue ampliar a 100 datos del mismo rango. Reto 2: el código base tenía cinco errores: sigmoid en capas ocultas, Softmax con from_logits mal, solo 2 épocas, validar con el conjunto de prueba y nada de regularización. Reto 3: con fotos reales cambiaba el resultado según el método de reducción; el problema no era el modelo.',
+    'Lo importante: los datos y el método pesan tanto como el modelo. Y la CNN se equivoca justo donde 32×32 no alcanza para distinguir. Quedó sin hacer la Misión 5 (Transfer Learning), que era opcional.',
+    'Gracias. Quedamos atentos a sus preguntas.'
+  ];
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var escenario = document.getElementById('escenario');
+  var diapos = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var actual = 0;
+
+  /* ---------- Escala del escenario 1280×720 a la ventana ---------- */
+  function ajustarEscala() {
+    var e = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    escenario.style.setProperty('--escala', e);
+  }
+
+  /* ============================================================
+     Trazos a mano. Todo sale de un generador pseudoaleatorio con
+     semilla fija: el temblor de la mano es siempre el mismo.
+     ============================================================ */
+  function semilla(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var azar = semilla(11);
+
+  function nuevoSVG(w, h, clase) {
+    var s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    s.setAttribute('width', w);
+    s.setAttribute('height', h);
+    s.setAttribute('class', 'deco' + (clase ? ' ' + clase : ''));
+    s.setAttribute('aria-hidden', 'true');
+    return s;
+  }
+
+  /* Agrega un trazo animable (pathLength=1 permite usar dasharray 1 sin medir) */
+  function trazo(svg, d, o) {
+    o = o || {};
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('pathLength', '1');
+    p.setAttribute('class', 'trazo');
+    p.style.stroke = o.color || 'var(--tinta)';
+    p.style.strokeWidth = o.ancho || 3.2;
+    p.style.setProperty('--d', (o.retraso || 0.3) + 's');
+    p.style.setProperty('--t', (o.dur || 0.9) + 's');
+    if (o.punteado) { p.style.strokeDasharray = '0.012 0.016'; p.style.strokeDashoffset = '0'; p.style.animation = 'none'; }
+    svg.appendChild(p);
+    return p;
+  }
+
+  /* Curva suave que pasa cerca de los puntos dados */
+  function suave(pts) {
+    var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += ' Q' + pts[i][0].toFixed(1) + ' ' + pts[i][1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1);
+    }
+    var u = pts[pts.length - 1];
+    return d + ' L' + u[0].toFixed(1) + ' ' + u[1].toFixed(1);
+  }
+
+  /* Línea con temblor perpendicular */
+  function linea(x1, y1, x2, y2, tem, n) {
+    var L = Math.hypot(x2 - x1, y2 - y1) || 1;
+    var k = n || Math.max(3, Math.round(L / 40));
+    var nx = -(y2 - y1) / L, ny = (x2 - x1) / L, pts = [];
+    for (var i = 0; i <= k; i++) {
+      var t = i / k, j = (i === 0 || i === k) ? 0 : (azar() - 0.5) * 2 * tem;
+      pts.push([x1 + (x2 - x1) * t + nx * j, y1 + (y2 - y1) * t + ny * j]);
+    }
+    return suave(pts);
+  }
+
+  /* Elipse que no cierra bien: el trazo termina un poco después de donde empezó */
+  function elipse(cx, cy, rx, ry, tem) {
+    var n = 30, vueltas = 1.14, pts = [], a0 = azar() * Math.PI * 2;
+    for (var i = 0; i <= n * vueltas; i++) {
+      var a = a0 + (i / n) * Math.PI * 2;
+      var k = 1 + (azar() - 0.5) * (tem / Math.min(rx, ry)) * 1.4 + (i / (n * vueltas)) * 0.06;
+      pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
+    }
+    return suave(pts);
+  }
+
+  /* Rectángulo hecho con cuatro rayas que se pasan un poquito en las esquinas */
+  function rectangulo(w, h) {
+    var m = 4, j = function () { return (azar() - 0.5) * 5; };
+    var a = [m + j(), m + j()], b = [w - m + j(), m + j()], c = [w - m + j(), h - m + j()], d = [m + j(), h - m + j()];
+    return linea(a[0] - 4, a[1], b[0] + 5, b[1], 1.6) + ' ' +
+           linea(b[0], b[1] - 4, c[0], c[1] + 5, 1.6) + ' ' +
+           linea(c[0] + 4, c[1], d[0] - 5, d[1], 1.6) + ' ' +
+           linea(d[0], d[1] + 4, a[0], a[1] - 5, 1.6);
+  }
+
+  /* Flecha: línea ligeramente curva con punta de dos rayas */
+  function flecha(x1, y1, x2, y2, curva) {
+    var cx = (x1 + x2) / 2 + (curva || 0) * (y2 - y1) / 4, cy = (y1 + y2) / 2 - (curva || 0) * (x2 - x1) / 4;
+    var d = 'M' + x1 + ' ' + y1 + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + x2 + ' ' + y2;
+    var a = Math.atan2(y2 - cy, x2 - cx), l = 15;
+    var h1 = [x2 - Math.cos(a - 0.5) * l, y2 - Math.sin(a - 0.5) * l];
+    var h2 = [x2 - Math.cos(a + 0.5) * l, y2 - Math.sin(a + 0.5) * l];
+    return d + ' M' + h1[0].toFixed(1) + ' ' + h1[1].toFixed(1) + ' L' + x2 + ' ' + y2 + ' L' + h2[0].toFixed(1) + ' ' + h2[1].toFixed(1);
+  }
+
+  /* Retraso de entrada de un elemento: usa su propio --d si lo tiene */
+  function retrasoDe(el, extra) {
+    var v = parseFloat(el.style.getPropertyValue('--d'));
+    return (isNaN(v) ? 0.3 : v) + (extra || 0.2);
+  }
+
+  /* ---------- Decoraciones que dependen del tamaño real del texto ---------- */
+  function decorar() {
+    /* Subrayado irregular bajo títulos */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-subrayado]'), function (el) {
+      var w = el.offsetWidth, s = nuevoSVG(w + 12, 24);
+      s.style.left = '-6px'; s.style.bottom = '-18px'; s.style.width = (w + 12) + 'px'; s.style.height = '24px';
+      trazo(s, linea(6, 13, w + 4, 10, 2.6, Math.max(5, Math.round(w / 60))), { ancho: 5, color: el.getAttribute('data-color') || 'var(--rojo)', retraso: retrasoDe(el, 0.4), dur: 0.7 });
+      el.appendChild(s);
+    });
+
+    /* Marcos dibujados a mano */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-marco]'), function (el) {
+      var w = el.offsetWidth, h = el.offsetHeight, s = nuevoSVG(w, h);
+      s.style.left = '0'; s.style.top = '0'; s.style.width = w + 'px'; s.style.height = h + 'px';
+      var o = { ancho: 3.4, color: el.getAttribute('data-color') || 'var(--tinta)', retraso: retrasoDe(el, 0.1), dur: 1.1 };
+      if (el.getAttribute('data-trazo') === 'punteado') { o.punteado = true; }
+      trazo(s, rectangulo(w, h), o);
+      el.appendChild(s);
+    });
+
+    /* Círculos alrededor de una palabra o cifra */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-circulo]'), function (el) {
+      var w = el.offsetWidth + 30, h = el.offsetHeight + 8, s = nuevoSVG(w, h);
+      s.style.left = '-15px'; s.style.top = '-4px'; s.style.width = w + 'px'; s.style.height = h + 'px';
+      trazo(s, elipse(w / 2, h / 2, w / 2 - 3, h / 2 - 3, 4), { ancho: 3.6, color: el.getAttribute('data-color') || 'var(--rojo)', retraso: retrasoDe(el, 0.5), dur: 0.9 });
+      el.appendChild(s);
+    });
+
+    /* Tachado de las cifras anteriores */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tachar]'), function (el) {
+      var w = el.offsetWidth + 16, h = el.offsetHeight, s = nuevoSVG(w, h);
+      s.style.left = '-8px'; s.style.top = '0'; s.style.width = w + 'px'; s.style.height = h + 'px';
+      trazo(s, linea(2, h * 0.62, w - 2, h * 0.4, 2.5, 4), { ancho: 5, color: 'var(--rojo)', retraso: retrasoDe(el, 0.6), dur: 0.5 });
+      el.appendChild(s);
+    });
+
+    /* Flechas sueltas dentro de su propio SVG (tecnologías, resultados, retos) */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-flecha]'), function (s) {
+      var vb = s.getAttribute('viewBox').split(' '), w = +vb[2], h = +vb[3];
+      var fila = s.parentNode, hermano = fila.querySelector('.aparece');
+      trazo(s, flecha(4, h / 2 + 2, w - 6, h / 2 - 1, 0.5), { ancho: 3.4, color: 'var(--tinta)', retraso: retrasoDe(hermano || fila, 0.5), dur: 0.6 });
+    });
+
+    /* Palomitas dibujadas para las conclusiones */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-check]'), function (s) {
+      var li = s.parentNode;
+      trazo(s, 'M6 28 C12 31 16 37 20 44 C27 28 38 14 52 5', { ancho: 6, color: 'var(--verde)', retraso: retrasoDe(li, 0.3), dur: 0.55 });
+    });
+
+    /* Cuadrícula de píxeles de la diapositiva 2 */
+    var px = document.getElementById('cuadricula-px'), n = 8, c = 300 / n, i;
+    var relleno = [[1, 2], [1, 3], [1, 4], [1, 5], [2, 1], [2, 2], [2, 5], [2, 6], [3, 1], [3, 6], [4, 2], [4, 5], [5, 3], [5, 4]];
+    relleno.forEach(function (rc, k) {
+      var r = document.createElementNS(NS, 'rect');
+      r.setAttribute('x', rc[1] * c + 3); r.setAttribute('y', rc[0] * c + 3);
+      r.setAttribute('width', c - 6); r.setAttribute('height', c - 6);
+      r.setAttribute('fill', 'var(--marca)'); r.setAttribute('class', 'aparece');
+      r.style.setProperty('--d', (1 + k * 0.05) + 's'); r.style.opacity = '0';
+      px.appendChild(r);
+    });
+    for (i = 0; i <= n; i++) {
+      trazo(px, linea(i * c, 0, i * c + (azar() - 0.5) * 3, 300, 1.4, 4), { ancho: 2.2, retraso: 0.3 + i * 0.05, dur: 0.6 });
+      trazo(px, linea(0, i * c, 300, i * c + (azar() - 0.5) * 3, 1.4, 4), { ancho: 2.2, retraso: 0.5 + i * 0.05, dur: 0.6 });
+    }
+
+    /* Diagrama de la diapositiva 4: flechas entre cajas y lazo "se repite" */
+    var cont = document.getElementById('pasos'), cajas = Array.prototype.slice.call(cont.querySelectorAll('.caja'));
+    var sd = nuevoSVG(cont.offsetWidth, cont.offsetHeight + 120);
+    sd.style.left = '0'; sd.style.top = '-120px'; sd.style.width = cont.offsetWidth + 'px'; sd.style.height = (cont.offsetHeight + 120) + 'px';
+    function centroY(el) { return el.offsetTop + el.offsetHeight / 2 + 120; }
+    for (i = 0; i < cajas.length - 1; i++) {
+      var a = cajas[i], b = cajas[i + 1];
+      trazo(sd, flecha(a.offsetLeft + a.offsetWidth + 6, centroY(a), b.offsetLeft - 8, centroY(b), 0.3), { ancho: 3.4, retraso: 0.9 + i * 0.3, dur: 0.5 });
+    }
+    var c5 = cajas[4], c2 = cajas[1];
+    var x5 = c5.offsetLeft + c5.offsetWidth / 2, x2 = c2.offsetLeft + c2.offsetWidth / 2, yTop = c5.offsetTop + 120 - 8;
+    trazo(sd, 'M' + x5 + ' ' + yTop + ' C' + x5 + ' ' + (yTop - 92) + ' ' + x2 + ' ' + (yTop - 92) + ' ' + x2 + ' ' + (c2.offsetTop + 120 - 10) +
+              ' M' + (x2 - 13) + ' ' + (c2.offsetTop + 120 - 26) + ' L' + x2 + ' ' + (c2.offsetTop + 120 - 10) + ' L' + (x2 + 13) + ' ' + (c2.offsetTop + 120 - 25),
+          { ancho: 3.4, color: 'var(--rojo)', retraso: 2.2, dur: 0.8 });
+    cont.appendChild(sd);
+    var rep = document.createElement('span');
+    rep.className = 'se-repite aparece'; rep.textContent = 'se repite';
+    rep.style.setProperty('--d', '2.8s');
+    rep.style.left = ((x5 + x2) / 2 - 46) + 'px'; rep.style.top = '-122px';
+    cont.appendChild(rep);
+
+    /* Red neuronal de la portada */
+    redPortada();
+  }
+
+  /* ---------- Garabato de red neuronal: 3 entradas, 4 neuronas, 1 salida ---------- */
+  function redPortada() {
+    var s = document.getElementById('red-portada');
+    var capas = [
+      { x: 60, ys: [120, 235, 350], etq: ['A', 'B', 'C'] },
+      { x: 190, ys: [85, 185, 285, 385], etq: [] },
+      { x: 320, ys: [235], etq: ['Y'] }
+    ];
+    var c, i, j, k, t = 0.3;
+    for (c = 0; c < capas.length - 1; c++) {
+      for (i = 0; i < capas[c].ys.length; i++) {
+        for (j = 0; j < capas[c + 1].ys.length; j++) {
+          trazo(s, linea(capas[c].x + 26, capas[c].ys[i], capas[c + 1].x - 26, capas[c + 1].ys[j], 2, 3), { ancho: 1.8, color: 'var(--tinta-suave)', retraso: t, dur: 0.5 });
+          t += 0.05;
+        }
+      }
+    }
+    for (c = 0; c < capas.length; c++) {
+      for (k = 0; k < capas[c].ys.length; k++) {
+        var salida = c === capas.length - 1;
+        trazo(s, elipse(capas[c].x, capas[c].ys[k], 25, 25, 3), { ancho: 3.6, color: salida ? 'var(--rojo)' : 'var(--tinta)', retraso: t, dur: 0.5 });
+        if (capas[c].etq[k]) {
+          var tx = document.createElementNS(NS, 'text');
+          tx.setAttribute('x', capas[c].x); tx.setAttribute('y', capas[c].ys[k] + 11);
+          tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('font-size', '32');
+          tx.style.setProperty('--d', (t + 0.3) + 's'); tx.textContent = capas[c].etq[k];
+          s.appendChild(tx);
+        }
+        t += 0.08;
+      }
+    }
+  }
+
+  /* ---------- Navegación ---------- */
+  function actualizar() {
+    document.getElementById('contador').textContent = (actual + 1) + ' / ' + diapos.length;
+    document.getElementById('linea-prog').style.strokeDashoffset = String(1 - (actual + 1) / diapos.length);
+    document.getElementById('notas-titulo').textContent = 'Notas · diapositiva ' + (actual + 1);
+    document.getElementById('notas-texto').textContent = NOTAS[actual] || '';
+  }
+
+  function ir(n) {
+    n = Math.max(0, Math.min(diapos.length - 1, n));
+    diapos[actual].classList.remove('activa');
+    actual = n;
+    void diapos[n].offsetWidth;          /* reinicia las animaciones de trazo */
+    diapos[n].classList.add('activa');
+    actualizar();
+    if (history.replaceState) { history.replaceState(null, '', '#' + (n + 1)); }
+  }
+
+  function pantallaCompleta() {
+    if (document.fullscreenElement) { document.exitFullscreen(); }
+    else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); ir(actual + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); ir(actual - 1); }
+    else if (k === 'Home') { ir(0); }
+    else if (k === 'End') { ir(diapos.length - 1); }
+    else if (k === 'n' || k === 'N') { document.body.classList.toggle('con-notas'); }
+    else if (k === 'f' || k === 'F') { pantallaCompleta(); }
+    else if (k === 'Escape') { document.body.classList.remove('con-notas'); }
+  });
+
+  document.getElementById('ant').addEventListener('click', function (e) { e.stopPropagation(); ir(actual - 1); });
+  document.getElementById('sig').addEventListener('click', function (e) { e.stopPropagation(); ir(actual + 1); });
+
+  /* Clic en la hoja: el 20 % izquierdo retrocede, el resto avanza */
+  escenario.addEventListener('click', function (e) {
+    if (e.target.closest('button')) { return; }
+    var r = escenario.getBoundingClientRect();
+    ir((e.clientX - r.left) / r.width < 0.2 ? actual - 1 : actual + 1);
+  });
+
+  /* Deslizar con el dedo en pantallas táctiles */
+  var toqueX = null;
+  document.addEventListener('touchstart', function (e) { toqueX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (toqueX === null) { return; }
+    var dx = e.changedTouches[0].clientX - toqueX;
+    if (Math.abs(dx) > 60) { ir(actual + (dx < 0 ? 1 : -1)); }
+    toqueX = null;
+  }, { passive: true });
+
+  window.addEventListener('resize', ajustarEscala);
+  ajustarEscala();
+
+  /* Se dibuja cuando ya cargaron las fuentes, para medir bien cada texto */
+  var arrancar = function () {
+    decorar();
+    var inicio = parseInt((location.hash || '#1').slice(1), 10);
+    actual = 0;
+    ir(isNaN(inicio) ? 0 : inicio - 1);
+  };
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(arrancar); }
+  else { window.addEventListener('load', arrancar); }
+})();
+</script>
+</body>
+</html>
